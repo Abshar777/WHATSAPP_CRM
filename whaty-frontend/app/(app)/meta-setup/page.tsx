@@ -117,8 +117,10 @@ export default function MetaSetupPage() {
       return;
     }
     sessionInfo.current = {};
+    // NOTE: the FB.login callback must be a plain (non-async) function — the SDK
+    // rejects async callbacks. Kick the async work off with .then() instead.
     window.FB.login(
-      async (response) => {
+      (response) => {
         const code = response.authResponse?.code;
         const { phoneNumberId, wabaId } = sessionInfo.current;
         if (!code || !phoneNumberId || !wabaId) {
@@ -126,17 +128,13 @@ export default function MetaSetupPage() {
           return;
         }
         setEsBusy(true);
-        try {
-          const next = await api<WabaStatus>('/waba/embedded-signup', {
-            method: 'POST',
-            body: JSON.stringify({ code, phoneNumberId, wabaId }),
-          });
-          setStatus(next);
-        } catch (err) {
-          setEsError(err instanceof Error ? err.message : 'Onboarding failed');
-        } finally {
-          setEsBusy(false);
-        }
+        api<WabaStatus>('/waba/embedded-signup', {
+          method: 'POST',
+          body: JSON.stringify({ code, phoneNumberId, wabaId }),
+        })
+          .then((next) => setStatus(next))
+          .catch((err) => setEsError(err instanceof Error ? err.message : 'Onboarding failed'))
+          .finally(() => setEsBusy(false));
       },
       {
         config_id: embedded.configId,
