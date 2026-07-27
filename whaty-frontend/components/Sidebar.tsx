@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-// Full module list from the build plan. Only Dashboard is live in Phase 0/1;
-// the rest are placeholders so navigation is ready as phases land.
+// Full module list from the build plan. Phases 0-8 are live.
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', ready: true },
   { href: '/meta-setup', label: 'Meta Setup', ready: true },
@@ -13,9 +12,16 @@ const NAV = [
   { href: '/campaigns', label: 'Campaigns', ready: true },
   { href: '/templates', label: 'Templates', ready: true },
   { href: '/automations', label: 'Chatbot & Flows', ready: true },
-  { href: '/analytics', label: 'Analytics', ready: false },
-  { href: '/integrations', label: 'Integrations', ready: false },
-  { href: '/settings', label: 'Settings', ready: false },
+  { href: '/catalog', label: 'Catalog & Orders', ready: true },
+  { href: '/whatsapp-flows', label: 'WhatsApp Flows', ready: true },
+  { href: '/clinic', label: 'Clinic CRM', ready: true },
+  { href: '/automation-rules', label: 'Automation Rules', ready: true },
+  { href: '/agents', label: 'Agents & Routing', ready: true },
+  { href: '/analytics', label: 'Analytics', ready: true },
+  { href: '/integrations', label: 'Integrations', ready: true },
+  { href: '/api-access', label: 'API Access', ready: true },
+  { href: '/billing', label: 'Billing', ready: true },
+  { href: '/settings', label: 'Settings', ready: true },
 ];
 
 export function Sidebar() {

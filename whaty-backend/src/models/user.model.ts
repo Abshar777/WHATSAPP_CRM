@@ -9,6 +9,8 @@ export interface UserDoc {
   email: string;
   passwordHash: string;
   role: Role;
+  /** Deactivated users keep their history but cannot log in or receive auto-assigned chats. */
+  active: boolean;
   /** bcrypt hash of the current refresh token (rotation: replaced on every refresh). */
   refreshTokenHash: string | null;
   createdAt: Date;
@@ -22,6 +24,7 @@ const userSchema = new Schema<UserDoc>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ROLES, default: 'AGENT' },
+    active: { type: Boolean, default: true },
     refreshTokenHash: { type: String, default: null },
   },
   { timestamps: true },

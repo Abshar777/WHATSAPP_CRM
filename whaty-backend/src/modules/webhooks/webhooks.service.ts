@@ -1,9 +1,12 @@
 import { emitToOrg } from '../../realtime';
 import { runBotForInbound } from '../chatbots/bot.service';
 import { applyBroadcastStatus } from '../campaigns/campaigns.service';
+import { runAutomationsForInbound } from '../automation-rules/rules.service';
+import { autoAssign } from '../routing/routing.service';
 import { Contact } from '../../models/contact.model';
 import { Conversation } from '../../models/conversation.model';
 import { Message, type MessageStatus, type MessageType } from '../../models/message.model';
+import { Order } from '../../models/order.model';
 import { WabaAccount } from '../../models/waba-account.model';
 import { WebhookEvent } from '../../models/webhook-event.model';
 
@@ -52,6 +55,9 @@ async function saveInboundMessage(orgId: string, msg: any, waContact: any): Prom
   const waPhone: string = msg.from;
   const profileName: string | null = waContact?.profile?.name ?? null;
 
+  // Existence check before upsert so automations know whether the contact is brand new.
+  const isNewContact = !(await Contact.exists({ orgId, waPhone }));
+
   const contact = await Contact.findOneAndUpdate(
     { orgId, waPhone },
     { $setOnInsert: { orgId, waPhone }, ...(profileName ? { $set: { name: profileName } } : {}) },
@@ -63,8 +69,16 @@ async function saveInboundMessage(orgId: string, msg: any, waContact: any): Prom
     contactId: contact._id,
     status: { $ne: 'CLOSED' },
   }).sort({ createdAt: -1 });
+  let isNewConversation = false;
   if (!conversation) {
     conversation = await Conversation.create({ orgId, contactId: contact._id });
+    isNewConversation = true;
+    // Auto-assign per routing config (best-effort — never block ingestion).
+    try {
+      await autoAssign(orgId, conversation);
+    } catch (err) {
+      console.error('[webhook] auto-assign failed:', err instanceof Error ? err.message : err);
+    }
   }
 
   const { type, body, mediaUrl } = parseContent(msg);
@@ -123,7 +137,44 @@ async function saveInboundMessage(orgId: string, msg: any, waContact: any): Prom
 
   console.log(`[webhook] inbound ${type} from ${waPhone} (org ${orgId})`);
 
-  // Run the chatbot/automation engine (best-effort — never let it break ingestion).
+  // WhatsApp commerce: a catalog "order" message → create an Order (best-effort).
+  if (msg.type === 'order' && Array.isArray(msg.order?.product_items)) {
+    try {
+      const items = msg.order.product_items.map((it: any) => ({
+        retailerId: it.product_retailer_id ?? '',
+        name: it.product_retailer_id ?? 'item',
+        quantity: Number(it.quantity) || 1,
+        price: Number(it.item_price) || 0,
+      }));
+      const total = items.reduce((s: number, i: any) => s + i.price * i.quantity, 0);
+      await Order.create({
+        orgId,
+        contactId: contact._id,
+        items,
+        total,
+        currency: msg.order.product_items[0]?.currency ?? 'AED',
+        source: 'whatsapp',
+      });
+      emitToOrg(orgId, 'order:new', { contactId: contact.id, total });
+    } catch (err) {
+      console.error('[webhook] order create failed:', err instanceof Error ? err.message : err);
+    }
+  }
+
+  // Run trigger→action automation rules (best-effort; independent of the chatbot).
+  try {
+    await runAutomationsForInbound(orgId, {
+      contact,
+      conversation,
+      body,
+      isNewContact,
+      isNewConversation,
+    });
+  } catch (err) {
+    console.error('[webhook] automation run failed:', err instanceof Error ? err.message : err);
+  }
+
+  // Run the chatbot/AI engine (best-effort — never let it break ingestion).
   if (type === 'TEXT' && body && contact.optIn !== false) {
     try {
       await runBotForInbound(orgId, conversation, contact, body);
@@ -190,6 +241,10 @@ function parseContent(msg: any): { type: MessageType; body: string | null; media
       return { type: 'AUDIO', body: null, mediaUrl: msg.audio?.id ?? null };
     case 'document':
       return { type: 'DOCUMENT', body: msg.document?.filename ?? null, mediaUrl: msg.document?.id ?? null };
+    case 'order': {
+      const n = msg.order?.product_items?.length ?? 0;
+      return { type: 'TEXT', body: `🛒 Order placed (${n} item${n === 1 ? '' : 's'})`, mediaUrl: null };
+    }
     default:
       return { type: 'TEXT', body: `[unsupported: ${msg.type}]`, mediaUrl: null };
   }

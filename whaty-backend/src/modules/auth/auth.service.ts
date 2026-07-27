@@ -42,6 +42,8 @@ export async function login(input: LoginInput) {
   const ok = await bcrypt.compare(input.password, user.passwordHash);
   if (!ok) throw new HttpError(401, 'Invalid credentials');
 
+  if (user.active === false) throw new HttpError(403, 'This account has been deactivated');
+
   return issueTokens(user.id, user.orgId.toString(), user.role, user.email);
 }
 

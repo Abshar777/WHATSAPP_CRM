@@ -15,6 +15,16 @@ import './models/template.model';
 import './models/broadcast.model';
 import './models/chatbot.model';
 import './models/flow-session.model';
+import './models/routing-config.model';
+import './models/automation.model';
+import './models/api-key.model';
+import './models/integration.model';
+import './models/product.model';
+import './models/order.model';
+import './models/whatsapp-flow.model';
+import './models/flow-submission.model';
+import './models/doctor.model';
+import './models/appointment.model';
 
 export async function connectDb() {
   mongoose.set('strictQuery', true);

@@ -4,18 +4,47 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
+import { FormField } from '@/components/FormField';
+import { email as emailRule, minLength, required, runValidators, type Validator } from '@/lib/validation';
+
+const RULES: Record<'organizationName' | 'name' | 'email' | 'password', Validator[]> = {
+  organizationName: [required('Organization name'), minLength(2, 'Organization name')],
+  name: [required('Your name'), minLength(2, 'Your name')],
+  email: [required('Email'), emailRule],
+  password: [required('Password'), minLength(8, 'Password')],
+};
+
+type Field = keyof typeof RULES;
 
 export default function SignupPage() {
   const router = useRouter();
   const { register } = useAuth();
   const [form, setForm] = useState({ organizationName: '', name: '', email: '', password: '' });
+  const [errors, setErrors] = useState<Partial<Record<Field, string | null>>>({});
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const set = (key: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [key]: v }));
+  const validate = (field: Field, value: string) => runValidators(value, RULES[field]);
+
+  function onChange(field: Field, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+    if (touched[field]) setErrors((e) => ({ ...e, [field]: validate(field, value) }));
+  }
+  function onBlur(field: Field) {
+    setTouched((t) => ({ ...t, [field]: true }));
+    setErrors((e) => ({ ...e, [field]: validate(field, form[field]) }));
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const next = Object.fromEntries(
+      (Object.keys(RULES) as Field[]).map((k) => [k, validate(k, form[k])]),
+    ) as Record<Field, string | null>;
+    setErrors(next);
+    setTouched({ organizationName: true, name: true, email: true, password: true });
+    if (Object.values(next).some(Boolean)) return;
+
     setError('');
     setLoading(true);
     try {
@@ -33,11 +62,45 @@ export default function SignupPage() {
       <h1 className="text-xl font-semibold text-gray-900">Create your workspace</h1>
       <p className="mt-1 text-sm text-gray-500">Start with the admin account for your team.</p>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
-        <Field label="Organization name" value={form.organizationName} onChange={set('organizationName')} placeholder="Delta Digital School" />
-        <Field label="Your name" value={form.name} onChange={set('name')} placeholder="Admin User" />
-        <Field label="Email" type="email" value={form.email} onChange={set('email')} placeholder="you@company.com" />
-        <Field label="Password" type="password" value={form.password} onChange={set('password')} placeholder="At least 8 characters" />
+      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
+        <FormField
+          label="Organization name"
+          placeholder="Delta Digital School"
+          value={form.organizationName}
+          error={touched.organizationName ? errors.organizationName : null}
+          onChange={(v) => onChange('organizationName', v)}
+          onBlur={() => onBlur('organizationName')}
+        />
+        <FormField
+          label="Your name"
+          autoComplete="name"
+          placeholder="Admin User"
+          value={form.name}
+          error={touched.name ? errors.name : null}
+          onChange={(v) => onChange('name', v)}
+          onBlur={() => onBlur('name')}
+        />
+        <FormField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          value={form.email}
+          error={touched.email ? errors.email : null}
+          onChange={(v) => onChange('email', v)}
+          onBlur={() => onBlur('email')}
+        />
+        <FormField
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
+          hint="Use at least 8 characters."
+          value={form.password}
+          error={touched.password ? errors.password : null}
+          onChange={(v) => onChange('password', v)}
+          onBlur={() => onBlur('password')}
+        />
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -57,33 +120,5 @@ export default function SignupPage() {
         </Link>
       </p>
     </div>
-  );
-}
-
-function Field({
-  label,
-  type = 'text',
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  type?: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
-      <input
-        type={type}
-        value={value}
-        required
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-      />
-    </label>
   );
 }

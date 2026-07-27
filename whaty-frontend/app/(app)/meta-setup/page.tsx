@@ -54,6 +54,33 @@ export default function MetaSetupPage() {
   const [accessToken, setAccessToken] = useState('');
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ phoneNumberId?: string; wabaId?: string; accessToken?: string }>({});
+  const [touched, setTouched] = useState<{ phoneNumberId?: boolean; wabaId?: boolean; accessToken?: boolean }>({});
+
+  // Validate a single connect-form field. Returns an error string, or '' if valid.
+  function validateField(name: 'phoneNumberId' | 'wabaId' | 'accessToken', raw: string): string {
+    const v = raw.trim();
+    if (name === 'phoneNumberId') {
+      if (!v) return 'Phone number ID is required.';
+      if (!/^\d+$/.test(v)) return 'Must be numbers only (no spaces or letters).';
+      if (v.length < 10 || v.length > 20) return 'Should be 10–20 digits.';
+    }
+    if (name === 'wabaId') {
+      if (!v) return ''; // optional
+      if (!/^\d+$/.test(v)) return 'Must be numbers only.';
+      if (v.length < 10 || v.length > 20) return 'Should be 10–20 digits.';
+    }
+    if (name === 'accessToken') {
+      if (!v) return 'Access token is required.';
+      if (/\s/.test(v)) return 'Token should not contain spaces.';
+      if (v.length < 20) return 'This looks too short for a Meta access token.';
+    }
+    return '';
+  }
+
+  function runFieldValidation(name: 'phoneNumberId' | 'wabaId' | 'accessToken', value: string) {
+    setFieldErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+  }
 
   const [testPhone, setTestPhone] = useState('');
   const [testResult, setTestResult] = useState('');
@@ -149,6 +176,16 @@ export default function MetaSetupPage() {
 
   async function connect(e: FormEvent) {
     e.preventDefault();
+    // Validate every field first; block submit and surface inline errors if any fail.
+    const errs = {
+      phoneNumberId: validateField('phoneNumberId', phoneNumberId),
+      wabaId: validateField('wabaId', wabaId),
+      accessToken: validateField('accessToken', accessToken),
+    };
+    setFieldErrors(errs);
+    setTouched({ phoneNumberId: true, wabaId: true, accessToken: true });
+    if (errs.phoneNumberId || errs.wabaId || errs.accessToken) return;
+
     setConnecting(true);
     setConnectError('');
     try {
@@ -291,34 +328,80 @@ export default function MetaSetupPage() {
                 <label className="block text-sm font-medium text-gray-700">Phone number ID *</label>
                 <input
                   value={phoneNumberId}
-                  onChange={(e) => setPhoneNumberId(e.target.value)}
-                  required
+                  inputMode="numeric"
+                  aria-invalid={Boolean(touched.phoneNumberId && fieldErrors.phoneNumberId)}
+                  onChange={(e) => {
+                    setPhoneNumberId(e.target.value);
+                    if (touched.phoneNumberId) runFieldValidation('phoneNumberId', e.target.value);
+                  }}
+                  onBlur={(e) => {
+                    setTouched((t) => ({ ...t, phoneNumberId: true }));
+                    runFieldValidation('phoneNumberId', e.target.value);
+                  }}
                   placeholder="e.g. 106540352242922"
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
+                    touched.phoneNumberId && fieldErrors.phoneNumberId
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-gray-300 focus:border-brand'
+                  }`}
                 />
+                {touched.phoneNumberId && fieldErrors.phoneNumberId && (
+                  <p className="mt-1 text-xs text-red-500">{fieldErrors.phoneNumberId}</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">WABA ID (optional)</label>
                 <input
                   value={wabaId}
-                  onChange={(e) => setWabaId(e.target.value)}
+                  inputMode="numeric"
+                  aria-invalid={Boolean(touched.wabaId && fieldErrors.wabaId)}
+                  onChange={(e) => {
+                    setWabaId(e.target.value);
+                    if (touched.wabaId) runFieldValidation('wabaId', e.target.value);
+                  }}
+                  onBlur={(e) => {
+                    setTouched((t) => ({ ...t, wabaId: true }));
+                    runFieldValidation('wabaId', e.target.value);
+                  }}
                   placeholder="WhatsApp Business Account ID"
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
+                    touched.wabaId && fieldErrors.wabaId
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-gray-300 focus:border-brand'
+                  }`}
                 />
+                {touched.wabaId && fieldErrors.wabaId && (
+                  <p className="mt-1 text-xs text-red-500">{fieldErrors.wabaId}</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">Access token *</label>
                 <input
                   value={accessToken}
-                  onChange={(e) => setAccessToken(e.target.value)}
-                  required
                   type="password"
+                  aria-invalid={Boolean(touched.accessToken && fieldErrors.accessToken)}
+                  onChange={(e) => {
+                    setAccessToken(e.target.value);
+                    if (touched.accessToken) runFieldValidation('accessToken', e.target.value);
+                  }}
+                  onBlur={(e) => {
+                    setTouched((t) => ({ ...t, accessToken: true }));
+                    runFieldValidation('accessToken', e.target.value);
+                  }}
                   placeholder="Permanent token from Meta Business settings"
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:outline-none"
+                  className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none ${
+                    touched.accessToken && fieldErrors.accessToken
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-gray-300 focus:border-brand'
+                  }`}
                 />
-                <p className="mt-1 text-xs text-gray-400">
-                  Meta App → WhatsApp → API Setup. Credentials are validated against the Graph API before saving.
-                </p>
+                {touched.accessToken && fieldErrors.accessToken ? (
+                  <p className="mt-1 text-xs text-red-500">{fieldErrors.accessToken}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-gray-400">
+                    Meta App → WhatsApp → API Setup. Credentials are validated against the Graph API before saving.
+                  </p>
+                )}
               </div>
               {connectError && <p className="text-sm text-red-500">{connectError}</p>}
               <button

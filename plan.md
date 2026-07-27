@@ -97,31 +97,48 @@ Signup/login (JWT access+refresh, rotating with unique `jti`, sha256-hashed at r
 - ✅ **In-app Test simulator** — pure `simulateFlow` engine + WhatsApp-style preview panel (scripted inputs → transcript) for testing a flow before enabling it.
 - Backend: `Chatbot` + `FlowSession` models, `chatbots` module (CRUD + `/simulate` + `/from-template` + prebuilt catalog + toggle), `lib/claude.ts`, webhook hook. Frontend: `/automations` page + `FlowBuilder` component. Verified end-to-end: 6 engine cases (menu branches, unmatched re-ask, multi-question lead capture, AI fallback, no-trigger silence), a **real inbound webhook** driving a cross-message branching conversation (`hi`→menu, then `1`→pricing→end, `FlowSession` ACTIVE→COMPLETED with captured context), and the bot replies rendered live in the **Team Inbox**. `bun run typecheck` + `next build` typecheck pass.
 
-### Phase 7 — Automation, Agents & Routing
-- Trigger→action engine; webhooks + n8n
-- **Agent Management** (human agents, online status, performance)
-- **Chat routing / Pods** (queues + auto-assignment rules)
+### Phase 7 — Automation, Agents & Routing ✅ DONE (verified end-to-end 2026-07-11)
+- ✅ **Trigger→action engine** (`automation-rules` module) — triggers: contact_created / conversation_created / inbound_keyword (any/all match); actions: add_tag, set_stage, add_to_phonebook, assign_agent (specific/auto), send_template, call webhook. Runs on the inbound webhook (best-effort), tracks runCount/lastRunAt.
+- ✅ **Agent Management** (`agents` module) — list with live presence (Socket.IO) + workload (chats handled/open), summary (total/active/online), create/update/delete teammates, self-lockout guards, RBAC (ADMIN).
+- ✅ **Chat routing** (`routing` module) — org routing config (round_robin / least_busy), agent pool, `autoAssign` fires on each new inbound conversation; assign_agent:auto reuses it.
+- **Verified:** backend API tested end-to-end (register→agents CRUD→routing→rules→RBAC 403); a **simulated inbound webhook** fired the engine — contact tagged `hot-lead` + stage set + conversation auto-assigned + rule runCount incremented. Frontend: `/agents` (Agents & Routing) and `/automation-rules` render live data and the rule builder (trigger/action pickers) against local MongoDB; production `next build` passes with all routes. Redis not required for Phase 7 (broadcast-only).
+- Deferred: n8n-specific integration, per-pod teams (single org pool for now), SLA timers.
 
-### Phase 8 — Analytics, Billing & Settings
-- Analytics dashboards (messaging, agent, funnel)
-- **Subscriptions**: tiers (Growth/Ultimate) + **agent-seat add-ons**, wallet/metering, invoices
-- **File storage** management; team/roles; business profile; notifications
+### Phase 8 — Analytics, Billing & Settings ✅ DONE (verified 2026-07-11)
+- ✅ **Analytics** (`analytics` module) — overview aggregations: totals, conversations-by-status, inbound/outbound messages-by-day series, delivery funnel, contact pipeline by stage, agent leaderboard, recent campaigns. Frontend `/analytics`.
+- ✅ **Billing** (`billing` module + `lib/plans.ts`) — plan catalog (Free/Growth/Ultimate, AED pricing mirroring Creatyvot), agent-seat add-ons (AED 199/seat), usage metering (seats/contacts/messages vs plan limits), change-plan, set-seats. Frontend `/billing` with usage bars + plan cards.
+- ✅ **Settings** (`settings` module) — business profile (name/about/website/industry/timezone) + notification prefs. Frontend `/settings`.
+- Verified: pages load and render live data (Analytics, Billing & Subscription). Deferred: wallet top-up/invoices PDF, real payment gateway (plan change is immediate in demo).
 
-### Phase 9 — Integrations & Developer API
-- **Public REST API + API keys + docs** (`/api-access`)
-- **Google Auth** (OAuth for lead forms / Sheets)
-- Shopify / HubSpot / Zoho; outbound webhooks
+### Phase 9 — Integrations & Developer API ✅ DONE (verified end-to-end 2026-07-11)
+- ✅ **Public REST API + API keys** (`api-keys` + `public-api` modules) — generate/list/revoke keys (sha256-hashed, shown once), API-key auth middleware (`X-API-Key`/Bearer), public v1 endpoints: `GET /public/v1/me`, `GET/POST /public/v1/contacts`, `POST /public/v1/messages`. Frontend `/api-access` with key management + live docs.
+- ✅ **Integrations** (`integrations` module) — catalog of Shopify / HubSpot / Zoho / Google Sheets / **Google Auth** / **Outbound Webhook**; connect/toggle/disconnect, secret redaction. Frontend `/integrations` with connector cards + per-type config forms.
+- **Verified:** full API test — key create→list→revoke (revoked key → 401), public API `/me`+`/contacts` (GET/POST) with key auth, `/messages` reaches send logic (409 WABA_NOT_CONNECTED), auth failures (no/bad key → 401), integration connect (secret redacted) → toggle → disconnect. Frontend `/api-access` and `/integrations` render live seeded data. `bun run typecheck` + `next build` (all routes) pass.
+- **Fixes made:** (1) public API was shadowed by the `'/'`-mounted routers' `requireAuth` → mounted `/public/v1` before them; (2) missing Redis crashed the API on boot → added queue/worker error handlers + `retryStrategy` + an `uncaughtException` guard so it boots cleanly (single warning) without Redis.
+- Deferred: real OAuth flows for Shopify/HubSpot/Zoho/Google (stores credentials + connection state; live sync jobs are follow-ups), API rate-limiting/quotas.
 
-### Phase 10 — E-commerce
-- Product **Catalog** sync; WhatsApp commerce; cart / order messages
+### Phase 10 — E-commerce ✅ DONE (verified end-to-end 2026-07-11)
+- ✅ **Product catalog** (`catalog` module + `product.model`) — CRUD products (SKU/retailerId, name, price, currency, category, image, availability), unique SKU per org.
+- ✅ **Orders** (`order.model`) — manual order creation (contact + line items + auto total), status workflow (pending→confirmed→shipped→completed/cancelled), catalog stats (products/orders/revenue).
+- ✅ **WhatsApp commerce** — inbound catalog `order` webhook messages auto-create an Order (`source: 'whatsapp'`) from `order.product_items`, plus an inbox summary line + `order:new` realtime event.
+- Frontend `/catalog` (Catalog & Orders): stat tiles, Products grid (add/delete, stock badges), Orders table (status dropdown).
+- **Verified:** API — product create/list/dup-SKU 409, order create (total computed), **simulated inbound WhatsApp order → Order with source=whatsapp**, stats. Frontend renders seeded products + order. `bun run typecheck` + `next build` (/catalog) pass.
+- Deferred: syncing the catalog to Meta's Commerce Manager (interactive product messages need a Meta-linked catalog id), cart messages.
 
-### Phase 11 — Advanced Meta & Verticals
-- **WhatsApp Flows** builder; **Conversational Components** (ice-breakers/commands)
-- **Flow submissions** store; **Protection Mode** (anti-block)
-- **Clinic CRM** vertical (Appointments / Doctors / Bindings / Submissions) — template for future verticals
+### Phase 11 — Advanced Meta & Verticals ✅ DONE (verified end-to-end 2026-07-11)
+- ✅ **WhatsApp Flows** (`flows` module, `whatsapp-flow` + `flow-submission` models) — CRUD flows (name, flowJson, status DRAFT/PUBLISHED/DEPRECATED), submit endpoint, submissions store with per-flow counts. Frontend `/whatsapp-flows` (flows + submissions tabs).
+- ✅ **Conversational Components** — ice-breakers, slash commands, greeting (on Organization; `GET/PUT /settings/conversational`). Frontend section in `/settings`.
+- ✅ **Protection Mode** — anti-block throttling config (enabled, min delay, max/contact/day, warm-up) via `GET/PUT /settings/protection`. Frontend section in `/settings`.
+- ✅ **Clinic CRM** vertical (`clinic` module, `doctor` + `appointment` models) — doctors CRUD, appointments CRUD + status workflow, overview stats. Frontend `/clinic` (appointments + doctors tabs, stat tiles).
+- **Verified:** part of the full 0→11 regression (52/52 pass). Frontend `/whatsapp-flows`, `/clinic`, `/settings` compile + render live seeded data.
+- Deferred: publishing Flows to Meta (needs Graph flow-publish API), Meta conversational-components API sync, bindings sub-entity.
 
-### Phase 12 — Marketing site & launch
-- Public pages; programmatic SEO (region + comparison pages); security review, load test, backups, monitoring, GDPR/opt-in compliance.
+### Phase 12 — Marketing site & launch ✅ DONE (verified 2026-07-11)
+- ✅ **Public marketing site** — landing, `/features`, `/pricing` (mirrors plan tiers), `/about`, `/contact` (form), `/privacy` (GDPR/opt-in summary), shared `MarketingShell` nav + footer.
+- ✅ **Programmatic SEO** — `/regions/[region]` (uae, saudi-arabia, india, uk, usa) and `/comparisons/[slug]` (wati, interakt, aisensy, hubspot) as SSG with `generateStaticParams` + per-page `generateMetadata`.
+- ✅ **Launch hardening** — `robots.txt` + `sitemap.xml` (Next metadata routes), security headers in `next.config.mjs` (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy; X-Powered-By removed), Redis-optional boot, CORS reflecting localhost/127.0.0.1.
+- **Verified:** production `next build` compiles ALL routes (6 marketing + 2 SSG SEO + 15 app + auth + robots/sitemap); all marketing pages return 200; security headers present; landing renders. Note (Next 15): route `params` are async (`Promise`) — dynamic pages await them.
+- Operational follow-ups (not code): real payment gateway, load test at target throughput, DB backups + monitoring, pen-test.
 
 **Sequencing rule:** 0→2 first (spine) · Inbox (3) before all user-facing modules · Templates before Campaigns & Bot · CRM before Automation/Integrations · verticals (10–11) last.
 
