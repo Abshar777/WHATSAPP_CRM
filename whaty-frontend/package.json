@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "generate:types": "openapi-typescript ../whaty-backend/openapi.json -o lib/api-types.ts"
+    "generate:types": "openapi-typescript ../whaty-backend/openapi.json -o lib/api-types.ts",
+    "dev:https": "next dev --experimental-https --experimental-https-key ./certs/localhost-key.pem --experimental-https-cert ./certs/localhost.pem"
   },
   "dependencies": {
     "@xyflow/react": "^12.11.2",
