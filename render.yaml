@@ -1,0 +1,71 @@
+# Render blueprint for Delta Whaty — backend (Bun/Express) + frontend (Next.js) + Redis.
+# MongoDB is not offered by Render: use MongoDB Atlas and paste its URI into MONGODB_URI.
+# Deploy: push this repo, then Render → New → Blueprint → pick this repo.
+# Secrets marked `sync: false` are prompted once in the Render dashboard.
+
+services:
+  # ------------------------------------------------------------------ Backend
+  - type: web
+    name: whaty-api
+    runtime: node # bun is installed in buildCommand below
+    rootDir: whaty-backend
+    plan: starter
+    buildCommand: npm i -g bun && bun install --frozen-lockfile
+    startCommand: bun src/index.ts
+    healthCheckPath: /api/health
+    autoDeploy: false # CD is driven by the GitHub Actions deploy hook
+    envVars:
+      - key: MONGODB_URI # MongoDB Atlas connection string
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: whaty-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY # 32-byte hex: openssl rand -hex 32
+        sync: false
+      - key: PUBLIC_APP_URL # public URL of the frontend (used in FB data-deletion links)
+        sync: false
+      - key: FRONTEND_URL # same as PUBLIC_APP_URL, for CORS
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_CONFIG_ID # Embedded Signup configuration id
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_API_VERSION
+        value: v21.0
+      - key: ANTHROPIC_API_KEY # optional (AI replies); blank uses the fallback
+        sync: false
+
+  # ----------------------------------------------------------------- Frontend
+  - type: web
+    name: whaty-web
+    runtime: node
+    rootDir: whaty-frontend
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    autoDeploy: false
+    envVars:
+      - key: NEXT_PUBLIC_API_URL # same-origin proxy (see next.config.mjs rewrites)
+        value: /api
+      - key: BACKEND_ORIGIN # full https URL of whaty-api, e.g. https://whaty-api.onrender.com
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL # public URL of this frontend (sitemap/robots)
+        sync: false
+
+  # -------------------------------------------------------------------- Redis
+  # BullMQ requires an eviction policy of noeviction.
+  - type: redis
+    name: whaty-redis
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # internal only — reachable by the services above, not the public

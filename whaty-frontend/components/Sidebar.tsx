@@ -29,7 +29,7 @@ export function Sidebar() {
 
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-gray-200 bg-white">
-      <div className="px-5 py-5 text-xl font-bold text-brand-teal">Whaty</div>
+      <div className="px-5 py-5 text-xl font-bold text-brand-teal">Delta Whaty</div>
       <nav className="flex-1 space-y-1 px-3">
         {NAV.map((item) => {
           const active = pathname === item.href;

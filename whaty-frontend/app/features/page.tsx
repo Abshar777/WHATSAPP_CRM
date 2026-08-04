@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 
 export const metadata: Metadata = {
-  title: 'Features — Whaty WhatsApp Business CRM',
+  title: 'Features — Delta Whaty WhatsApp Business CRM',
   description: 'Team inbox, CRM, broadcasts, chatbot & AI, automation, catalog, analytics, and a public API — everything to run sales & support on WhatsApp.',
 };
 

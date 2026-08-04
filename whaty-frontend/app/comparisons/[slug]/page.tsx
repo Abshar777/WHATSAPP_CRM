@@ -29,10 +29,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = COMPETITORS[slug];
-  if (!c) return { title: 'Compare — Whaty' };
+  if (!c) return { title: 'Compare — Delta Whaty' };
   return {
-    title: `Whaty vs ${c.name} | WhatsApp CRM comparison`,
-    description: `See how Whaty compares to ${c.name} for WhatsApp Business API, AI chatbots, campaigns and automation.`,
+    title: `Delta Whaty vs ${c.name} | WhatsApp CRM comparison`,
+    description: `See how Delta Whaty compares to ${c.name} for WhatsApp Business API, AI chatbots, campaigns and automation.`,
   };
 }
 
@@ -44,7 +44,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ slu
   return (
     <MarketingShell>
       <section className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-3xl font-bold text-gray-900">Whaty vs {c.name}</h1>
+        <h1 className="text-3xl font-bold text-gray-900">Delta Whaty vs {c.name}</h1>
         <p className="mt-2 text-gray-600">A quick, honest feature comparison for teams choosing a WhatsApp CRM.</p>
 
         <div className="mt-8 overflow-hidden rounded-xl border border-gray-200">
@@ -52,7 +52,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ slu
             <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
               <tr>
                 <th className="p-3">Feature</th>
-                <th className="p-3 text-center">Whaty</th>
+                <th className="p-3 text-center">Delta Whaty</th>
                 <th className="p-3 text-center">{c.name}</th>
               </tr>
             </thead>
@@ -69,7 +69,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ slu
         </div>
 
         <div className="mt-8 text-center">
-          <Link href="/signup" className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">Try Whaty free</Link>
+          <Link href="/signup" className="rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">Try Delta Whaty free</Link>
         </div>
       </section>
     </MarketingShell>

@@ -1,4 +1,5 @@
 import { Schema, model, Types } from 'mongoose';
+import { decrypt } from '../lib/crypto';
 
 export const WABA_STATUSES = ['CONNECTED', 'DISCONNECTED'] as const;
 export type WabaStatus = (typeof WABA_STATUSES)[number];
@@ -11,7 +12,7 @@ export interface WabaAccountDoc {
   displayPhoneNumber: string | null;
   verifiedName: string | null;
   qualityRating: string | null;
-  /** Meta Graph API access token. TODO: encrypt at rest before production. */
+  /** Meta Graph API access token. Encrypted at rest (AES-256-GCM); decrypted transparently on read. */
   accessToken: string;
   status: WabaStatus;
   createdAt: Date;
@@ -26,7 +27,8 @@ const wabaAccountSchema = new Schema<WabaAccountDoc>(
     displayPhoneNumber: { type: String, default: null },
     verifiedName: { type: String, default: null },
     qualityRating: { type: String, default: null },
-    accessToken: { type: String, required: true },
+    // Stored encrypted; the getter decrypts transparently whenever code reads waba.accessToken.
+    accessToken: { type: String, required: true, get: decrypt },
     status: { type: String, enum: WABA_STATUSES, default: 'CONNECTED' },
   },
   { timestamps: true },

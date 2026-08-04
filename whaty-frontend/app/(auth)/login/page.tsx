@@ -56,7 +56,7 @@ export default function LoginPage() {
   return (
     <div>
       <h1 className="text-xl font-semibold text-gray-900">Welcome back</h1>
-      <p className="mt-1 text-sm text-gray-500">Log in to your Whaty workspace.</p>
+      <p className="mt-1 text-sm text-gray-500">Log in to your Delta Whaty workspace.</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         <FormField

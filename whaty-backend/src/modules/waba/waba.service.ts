@@ -1,3 +1,4 @@
+import { encrypt } from '../../lib/crypto';
 import { HttpError } from '../../lib/errors';
 import { getPhoneNumberInfo } from '../../lib/graph';
 import { WabaAccount } from '../../models/waba-account.model';
@@ -18,7 +19,8 @@ export async function storeWaba(orgId: string, phoneNumberId: string, accessToke
       orgId,
       phoneNumberId,
       wabaId: wabaId ?? null,
-      accessToken,
+      // Encrypted at rest — findOneAndUpdate bypasses schema setters, so encrypt here.
+      accessToken: encrypt(accessToken),
       displayPhoneNumber: info.display_phone_number ?? null,
       verifiedName: info.verified_name ?? null,
       qualityRating: info.quality_rating ?? null,

@@ -25,6 +25,7 @@ import './models/whatsapp-flow.model';
 import './models/flow-submission.model';
 import './models/doctor.model';
 import './models/appointment.model';
+import './models/deletion-request.model';
 
 export async function connectDb() {
   mongoose.set('strictQuery', true);

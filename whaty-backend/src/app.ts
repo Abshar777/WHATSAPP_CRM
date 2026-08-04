@@ -10,6 +10,7 @@ import { rulesRoutes } from './modules/automation-rules/rules.routes';
 import { billingRoutes } from './modules/billing/billing.routes';
 import { catalogRoutes } from './modules/catalog/catalog.routes';
 import { clinicRoutes } from './modules/clinic/clinic.routes';
+import { facebookRoutes } from './modules/facebook/facebook.routes';
 import { flowsRoutes } from './modules/flows/flows.routes';
 import { integrationsRoutes } from './modules/integrations/integrations.routes';
 import { publicApiRoutes } from './modules/public-api/public.routes';
@@ -63,6 +64,7 @@ export function createApp() {
   api.use('/users', usersRoutes);
   api.use('/waba', wabaRoutes);
   api.use('/webhooks', webhookRoutes);
+  api.use('/', facebookRoutes); // Facebook data-deletion / deauthorize callbacks (public, signed)
   // Phase 9 public API (API-key auth). MUST be mounted before the '/'-mounted
   // routers below — their router-level requireAuth would otherwise shadow it.
   api.use('/public/v1', publicApiRoutes);

@@ -3,7 +3,7 @@ import './globals.css';
 import { AuthProvider } from '@/lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Whaty — WhatsApp Business CRM',
+  title: 'Delta Whaty — WhatsApp Business CRM',
   description: 'Scale sales & support on WhatsApp with the official Business API, AI chatbots, and a team inbox.',
 };
 
