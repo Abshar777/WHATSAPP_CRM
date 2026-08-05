@@ -66,51 +66,39 @@ jobs:
 
   # ------------------------------------------------------------------- Deploy
   # Runs only on main, only after both test jobs pass.
+  #
+  # Real topology: frontend on Vercel (its own GitHub integration auto-deploys
+  # on push to main — no step needed here, just make sure the Vercel project
+  # is linked to this repo with the Production Branch set to "main").
+  # Backend on the Hostinger VPS — this job SSHes in, pulls, reinstalls, and
+  # restarts the systemd service (see deploy/README.md for first-time setup).
   deploy:
     name: Deploy
     needs: [backend, frontend]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger production deploy (Render)
-        # Default target: Render deploy hooks. Create a Web Service for the backend
-        # and one for the frontend in Render, copy each service's "Deploy Hook" URL,
-        # and add them as repo secrets (Settings → Secrets and variables → Actions):
-        #   RENDER_BACKEND_DEPLOY_HOOK, RENDER_FRONTEND_DEPLOY_HOOK
-        run: |
-          set -euo pipefail
-          if [ -z "${RENDER_BACKEND_DEPLOY_HOOK:-}" ] || [ -z "${RENDER_FRONTEND_DEPLOY_HOOK:-}" ]; then
-            echo "::error::Deploy hook secrets not set. Add RENDER_BACKEND_DEPLOY_HOOK and RENDER_FRONTEND_DEPLOY_HOOK."
-            exit 1
-          fi
-          echo "Deploying backend…";  curl -fsSL -X POST "$RENDER_BACKEND_DEPLOY_HOOK"  && echo
-          echo "Deploying frontend…"; curl -fsSL -X POST "$RENDER_FRONTEND_DEPLOY_HOOK" && echo
-        env:
-          RENDER_BACKEND_DEPLOY_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
-          RENDER_FRONTEND_DEPLOY_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+      - name: Deploy backend to VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /var/www/whaty
+            git pull --ff-only
+            cd whaty-backend
+            bun install --frozen-lockfile
+            sudo systemctl restart whaty-api
+            sleep 2
+            curl -fsS http://localhost:4000/api/health
 
-      # ---- Alternatives (swap the step above for one of these) --------------
+      # ---- Alternatives -------------------------------------------------
       #
       # Railway:
       #   - run: npm i -g @railway/cli && railway up --service backend
       #     env: { RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} }
       #
-      # Vercel (frontend only) + Render/Railway (backend):
-      #   - uses: amondnet/vercel-action@v25
-      #     with:
-      #       vercel-token: ${{ secrets.VERCEL_TOKEN }}
-      #       vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-      #       vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-      #       working-directory: whaty-frontend
-      #       vercel-args: '--prod'
-      #
-      # VPS over SSH (no Docker):
-      #   - uses: appleboy/ssh-action@v1
-      #     with:
-      #       host: ${{ secrets.SSH_HOST }}
-      #       username: ${{ secrets.SSH_USER }}
-      #       key: ${{ secrets.SSH_KEY }}
-      #       script: |
-      #         cd /srv/whaty && git pull --ff-only
-      #         cd whaty-backend  && bun install && pm2 restart whaty-api
-      #         cd ../whaty-frontend && npm ci && npm run build && pm2 restart whaty-web
+      # Render (if you move off the VPS):
+      #   - run: curl -fsSL -X POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}"

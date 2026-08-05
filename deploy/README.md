@@ -94,3 +94,28 @@ curl https://connect.deltadigitalacademy.com/api/health   # -> {"status":"ok",..
 
 > Callbacks can also point at the backend domain directly. Either works — just be consistent,
 > and make sure `PUBLIC_APP_URL` matches the frontend.
+
+## CI/CD (GitHub Actions)
+`.github/workflows/ci-cd.yml` runs tests on every push/PR, and on `main` deploys automatically:
+- **Frontend** — nothing to do here; Vercel's own GitHub integration deploys on push. Just confirm
+  in the Vercel project (Settings → Git) that it's linked to this repo with **Production Branch = main**.
+- **Backend** — the workflow SSHes into the VPS, `git pull`s, reinstalls, and restarts the
+  `whaty-api` systemd service. Add these as **repo secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `SSH_HOST` | VPS IP or hostname |
+| `SSH_USER` | the deploy user (e.g. `deploy`, or `root`) |
+| `SSH_KEY` | private key matching a public key already in that user's `~/.ssh/authorized_keys` on the VPS |
+
+The deploy user needs passwordless `sudo` for the restart command, or just use `root`. Add this
+with `sudo visudo`:
+```
+deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart whaty-api
+```
+Also make sure `/var/www/whaty` is a git checkout owned by that user (see step 1 above) and that
+`git pull --ff-only` will succeed non-interactively (no merge conflicts, no untracked `.env` changes
+tracked by git — `.env` should already be gitignored).
+
+Until these secrets are set, the deploy job fails fast with a clear error rather than deploying
+silently to the wrong place — that's expected, not a bug, on a fresh clone.
