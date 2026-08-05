@@ -18,9 +18,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ region: string }> }): Promise<Metadata> {
   const { region } = await params;
   const r = REGIONS[region];
-  if (!r) return { title: 'Region — Delta Whaty' };
+  if (!r) return { title: 'Region — Delta Connect' };
   return {
-    title: `WhatsApp Business CRM for ${r.name} | Delta Whaty`,
+    title: `WhatsApp Business CRM for ${r.name} | Delta Connect`,
     description: `${r.blurb} Official WhatsApp Business API, AI chatbot, team inbox and campaigns for ${r.name}.`,
   };
 }

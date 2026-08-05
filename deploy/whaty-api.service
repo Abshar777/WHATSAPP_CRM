@@ -1,0 +1,33 @@
+# systemd unit that keeps the Delta Connect backend running (and restarts it on boot/crash).
+#
+# Install on the VPS:
+#   sudo cp whaty-api.service /etc/systemd/system/whaty-api.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now whaty-api
+#   sudo systemctl status whaty-api          # check it is running
+#   sudo journalctl -u whaty-api -f          # follow logs
+#
+# Adjust WorkingDirectory / User / the bun path to match your server.
+
+[Unit]
+Description=Delta Connect API (Bun + Express)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/whaty/whaty-backend
+
+# Secrets live in this file (chmod 600, owned by the service user), NOT in this unit.
+EnvironmentFile=/var/www/whaty/whaty-backend/.env
+
+# Use the absolute path to bun (find it with: which bun).
+ExecStart=/usr/local/bin/bun src/index.ts
+
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

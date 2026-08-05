@@ -13,7 +13,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
       <header className="border-b border-gray-100">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="text-xl font-bold text-brand-teal">
-            Delta Whaty
+            Delta Connect
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-gray-600 md:flex">
             {NAV.map(([label, href]) => (
@@ -38,7 +38,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-gray-100 bg-gray-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 sm:grid-cols-2 md:grid-cols-4">
           <div>
-            <div className="text-lg font-bold text-brand-teal">Delta Whaty</div>
+            <div className="text-lg font-bold text-brand-teal">Delta Connect</div>
             <p className="mt-2 text-sm text-gray-500">WhatsApp Business API CRM, AI chatbot & automation platform.</p>
           </div>
           <div>
@@ -68,7 +68,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="border-t border-gray-100 py-6 text-center text-xs text-gray-400">
-          © 2026 Delta Whaty. Built on the official WhatsApp Business Platform.
+          © 2026 Delta Connect. Built on the official WhatsApp Business Platform.
         </div>
       </footer>
     </div>

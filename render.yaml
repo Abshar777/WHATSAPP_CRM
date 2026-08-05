@@ -1,4 +1,4 @@
-# Render blueprint for Delta Whaty — backend (Bun/Express) + frontend (Next.js) + Redis.
+# Render blueprint for Delta Connect — backend (Bun/Express) + frontend (Next.js) + Redis.
 # MongoDB is not offered by Render: use MongoDB Atlas and paste its URI into MONGODB_URI.
 # Deploy: push this repo, then Render → New → Blueprint → pick this repo.
 # Secrets marked `sync: false` are prompted once in the Render dashboard.

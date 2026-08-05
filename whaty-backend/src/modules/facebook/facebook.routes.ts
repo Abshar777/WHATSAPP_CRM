@@ -41,7 +41,7 @@ facebookRoutes.post('/fb/deauthorize', form, async (req, res) => {
   const data = parseSignedRequest(String(req.body?.signed_request ?? ''), config.META_APP_SECRET);
   // The user removed the app from their Facebook account. Nothing to revoke
   // server-side beyond acknowledging — a business's WhatsApp connection stays
-  // until they disconnect it in Whaty (Meta Setup → Disconnect).
+  // until they disconnect it in Delta Connect (Meta Setup → Disconnect).
   // eslint-disable-next-line no-console
   console.log('[facebook] deauthorize callback for user', data?.user_id ?? 'unknown');
   res.sendStatus(200);

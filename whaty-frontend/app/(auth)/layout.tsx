@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 block text-center text-2xl font-bold text-brand-teal">
-          Delta Whaty
+          Delta Connect
         </Link>
         <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           {children}

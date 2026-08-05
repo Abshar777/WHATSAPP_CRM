@@ -1,6 +1,6 @@
 # whaty-frontend
 
-Whaty marketing site + `/user` app — **Next.js 15 (App Router) + Tailwind + TypeScript**. Phase 0 + auth.
+Delta Connect marketing site + `/user` app — **Next.js 15 (App Router) + Tailwind + TypeScript**. Phase 0 + auth.
 
 ## What's wired
 - **Marketing landing** (`/`) with feature grid.

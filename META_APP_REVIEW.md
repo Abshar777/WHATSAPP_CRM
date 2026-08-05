@@ -1,7 +1,7 @@
-# Meta App Review — Whaty (WhatsApp Tech Provider / Embedded Signup)
+# Meta App Review — Delta Connect (WhatsApp Tech Provider / Embedded Signup)
 
 This is the step-by-step to get your Meta app approved so **other businesses can connect their own
-WhatsApp number** through Whaty (the SaaS / Tech Provider path). Steps marked **[you]** happen in your
+WhatsApp number** through Delta Connect (the SaaS / Tech Provider path). Steps marked **[you]** happen in your
 Meta account; **[done]** are already handled in code.
 
 ---
@@ -12,7 +12,7 @@ You are requesting **Advanced Access** to two permissions:
 - `whatsapp_business_messaging`
 
 …plus **Tech Provider** status and an **Embedded Signup configuration** so your customers can onboard their
-own WhatsApp Business Account (WABA) from inside Whaty.
+own WhatsApp Business Account (WABA) from inside Delta Connect.
 
 ---
 
@@ -99,21 +99,21 @@ what unlocks Embedded Signup for your customers.
 Request **Advanced Access** for each permission. For each, paste the justification below and attach a screencast.
 
 ### `whatsapp_business_messaging` — justification (paste)
-> Whaty is a customer-messaging platform that lets businesses send and receive WhatsApp messages with their own
+> Delta Connect is a customer-messaging platform that lets businesses send and receive WhatsApp messages with their own
 > customers. After a business connects its own WhatsApp Business Account via Embedded Signup, our app uses
 > `whatsapp_business_messaging` to send session and template messages the business composes (team-inbox replies
 > and opt-in campaigns) and to receive inbound customer messages via webhook, displayed in the business's shared
 > inbox. We do not message anyone the business has not obtained opt-in from.
 
 ### `whatsapp_business_management` — justification (paste)
-> Whaty uses `whatsapp_business_management` to manage the business's own WhatsApp assets on their behalf: reading
+> Delta Connect uses `whatsapp_business_management` to manage the business's own WhatsApp assets on their behalf: reading
 > their phone numbers and quality rating, creating and syncing message templates for Meta approval, and
 > subscribing the app to their WABA webhooks. All actions are initiated by the business owner inside our app for
 > their own WABA connected through Embedded Signup.
 
 ### Screencast (record one per permission, ~1–2 min each)
 Show the **real flow end-to-end** on your public URL:
-1. Log in to Whaty → **Meta Setup** → click **Connect WhatsApp Business Account** (Embedded Signup) → complete
+1. Log in to Delta Connect → **Meta Setup** → click **Connect WhatsApp Business Account** (Embedded Signup) → complete
    Facebook login → pick a number → return connected. *(covers management: number read + webhook subscribe)*
 2. **Templates** → create a template → **Submit** (management: template create) → show it PENDING.
 3. **Team Inbox** → open a chat → send a reply; **Campaigns** → send a template to a test contact; show the

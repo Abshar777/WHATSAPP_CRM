@@ -16,7 +16,7 @@ const envSchema = z.object({
   ENCRYPTION_KEY: z.string().default(''),
   JWT_ACCESS_TTL: z.string().default('15m'),
   JWT_REFRESH_TTL: z.string().default('7d'),
-  WHATSAPP_VERIFY_TOKEN: z.string().default('whaty-verify-token'),
+  WHATSAPP_VERIFY_TOKEN: z.string().default('delta-connect-verify-token'),
   WHATSAPP_API_VERSION: z.string().default('v25.0'),
   META_APP_SECRET: z.string().default(''),
   // Embedded Signup (self-service onboarding). Empty → the feature is hidden and

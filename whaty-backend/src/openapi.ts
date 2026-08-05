@@ -113,7 +113,7 @@ registry.registerPath({
 const generator = new OpenApiGeneratorV3(registry.definitions);
 const document = generator.generateDocument({
   openapi: '3.0.3',
-  info: { title: 'Whaty API', version: '0.2.0', description: 'WhatsApp Business CRM API' },
+  info: { title: 'Delta Connect API', version: '0.2.0', description: 'WhatsApp Business CRM API' },
 });
 
 await Bun.write(new URL('../openapi.json', import.meta.url), JSON.stringify(document, null, 2));

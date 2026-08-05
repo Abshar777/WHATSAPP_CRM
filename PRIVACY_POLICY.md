@@ -1,17 +1,17 @@
-# Privacy Policy — Delta Whaty (operated by Delta)
+# Privacy Policy — Delta Connect (operated by Delta Digital Academy)
 
 **Last updated: August 2026**
 
-Delta ("we", "us", "our") operates **Delta Whaty**, a WhatsApp Business messaging and CRM platform (the
+Delta Digital Academy ("we", "us", "our") operates **Delta Connect**, a WhatsApp Business messaging and CRM platform (the
 "Service") built on the official WhatsApp Business Platform provided by Meta. This Privacy Policy explains
 what data we collect, how we use it, who we share it with, and the rights and choices you have. It applies to
-businesses that use Delta Whaty and to the end-customers those businesses communicate with through it.
+businesses that use Delta Connect and to the end-customers those businesses communicate with through it.
 
 By using the Service you agree to this Policy. If you do not agree, please do not use the Service.
 
 ## 1. Who this Policy covers
-- **Customers (businesses)** — organizations and their team members (Admins, Managers, Agents) who use Delta Whaty.
-- **End-customers (contacts)** — people who message, or are messaged by, a business through WhatsApp using Delta Whaty.
+- **Customers (businesses)** — organizations and their team members (Admins, Managers, Agents) who use Delta Connect.
+- **End-customers (contacts)** — people who message, or are messaged by, a business through WhatsApp using Delta Connect.
 
 ## 2. Information we collect
 **From the business / its users**
@@ -91,4 +91,4 @@ appropriate, notified in-app. Continued use after changes constitutes acceptance
 
 ## 11. Governing law & contact
 This Policy is governed by the laws of the **United Arab Emirates**. For privacy questions or to exercise your
-rights, contact us at **privacy@deltainstitutions.com** (replace with your real contact email).
+rights, contact us at **privacy@deltadigitalacademy.com**.

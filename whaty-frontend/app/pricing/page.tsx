@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 
 export const metadata: Metadata = {
-  title: 'Pricing — Delta Whaty WhatsApp Business CRM',
+  title: 'Pricing — Delta Connect WhatsApp Business CRM',
   description: 'Simple plans from Free to Ultimate. Add agent seats as you grow. Prices in AED.',
 };
 

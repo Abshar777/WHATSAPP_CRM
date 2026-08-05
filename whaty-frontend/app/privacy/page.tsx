@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Delta Whaty',
+  title: 'Privacy Policy — Delta Connect',
   description:
-    'How Delta Whaty, a WhatsApp Business CRM, collects, uses, shares, retains, and deletes personal data, including data from the WhatsApp Business Platform.',
+    'How Delta Connect, a WhatsApp Business CRM, collects, uses, shares, retains, and deletes personal data, including data from the WhatsApp Business Platform.',
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -21,22 +21,22 @@ export default function PrivacyPage() {
     <MarketingShell>
       <article className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="text-3xl font-bold text-gray-900">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-gray-400">Delta Whaty · Last updated: August 2026</p>
+        <p className="mt-2 text-sm text-gray-400">Delta Connect · Last updated: August 2026</p>
 
         <p className="mt-6 text-sm leading-relaxed text-gray-600">
-          Delta (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates <strong>Delta Whaty</strong>, a
+          Delta Digital Academy (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates <strong>Delta Connect</strong>, a
           WhatsApp Business messaging and CRM platform (the &ldquo;Service&rdquo;) built on the official WhatsApp
           Business Platform provided by Meta Platforms, Inc. (&ldquo;Meta&rdquo;). This Privacy Policy explains what
           personal data we collect, how we use and share it, how long we keep it, and the rights and choices you have.
-          It applies to the businesses that use Delta Whaty and to the end-customers those businesses communicate with
+          It applies to the businesses that use Delta Connect and to the end-customers those businesses communicate with
           through it. By accessing or using the Service, you agree to this Policy. If you do not agree, please do not
           use the Service.
         </p>
 
         <Section title="1. Who this Policy covers">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Customers (businesses)</strong> — organizations and their team members (Admins, Managers, Agents) who use Delta Whaty.</li>
-            <li><strong>End-customers (contacts)</strong> — people who message, or are messaged by, a business through WhatsApp using Delta Whaty.</li>
+            <li><strong>Customers (businesses)</strong> — organizations and their team members (Admins, Managers, Agents) who use Delta Connect.</li>
+            <li><strong>End-customers (contacts)</strong> — people who message, or are messaged by, a business through WhatsApp using Delta Connect.</li>
           </ul>
         </Section>
 
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="11. Governing law and contact">
-          <p>This Policy is governed by the laws of the <strong>United Arab Emirates</strong>. For privacy questions or to exercise your rights, contact us at <strong>privacy@deltainstitutions.com</strong>.</p>
+          <p>This Policy is governed by the laws of the <strong>United Arab Emirates</strong>. For privacy questions or to exercise your rights, contact us at <strong>privacy@deltadigitalacademy.com</strong>.</p>
         </Section>
       </article>
     </MarketingShell>

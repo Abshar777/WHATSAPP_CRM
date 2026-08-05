@@ -1,7 +1,7 @@
 {
   "name": "whaty-backend",
   "version": "0.2.0",
-  "description": "Whaty API - WhatsApp Business CRM backend (Bun + Express + Mongoose)",
+  "description": "Delta Connect API - WhatsApp Business CRM backend (Bun + Express + Mongoose)",
   "private": true,
   "type": "module",
   "scripts": {

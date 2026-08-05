@@ -24,5 +24,5 @@ initBroadcastWorker(processBroadcastRecipient);
 console.log('✓ Broadcast worker started (Redis)');
 
 httpServer.listen(config.PORT, () => {
-  console.log(`🚀 Whaty API running on http://localhost:${config.PORT}/api  (realtime: ws)`);
+  console.log(`🚀 Delta Connect API running on http://localhost:${config.PORT}/api  (realtime: ws)`);
 });

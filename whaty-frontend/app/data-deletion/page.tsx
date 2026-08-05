@@ -57,11 +57,11 @@ export default function DataDeletionPage() {
             <ol className="list-decimal space-y-2 pl-5">
               <li>
                 <strong>Remove the app from Facebook.</strong> Go to your Facebook <em>Settings &amp; privacy → Settings →
-                Apps and Websites</em>, find <strong>Delta Whaty</strong>, and remove it. Facebook will send us a deletion
+                Apps and Websites</em>, find <strong>Delta Connect</strong>, and remove it. Facebook will send us a deletion
                 request automatically and you’ll be shown a confirmation code and this status page.
               </li>
               <li>
-                <strong>Or ask us directly.</strong> If you’re a Delta Whaty customer, an admin can delete contacts and export
+                <strong>Or ask us directly.</strong> If you’re a Delta Connect customer, an admin can delete contacts and export
                 data from <em>Contacts</em>, or disconnect the WhatsApp number in <em>Meta Setup</em>. You can also reach us
                 via the <a href="/contact" className="text-brand-dark underline">contact page</a> and we will action the
                 request.

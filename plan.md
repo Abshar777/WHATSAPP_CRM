@@ -1,4 +1,4 @@
-# Whaty — Build Plan (Creatyvot clone)
+# Delta Connect — Build Plan (Creatyvot clone)
 
 A full-feature clone of **Creatyvot** (creatyvot.com) — a WhatsApp Business API CRM, AI chatbot & automation platform. This plan is reconciled against a **live walkthrough** of the logged-in `/user` dashboard, so no functions or features are lost.
 
