@@ -38,43 +38,18 @@ jobs:
       - name: Unit tests
         run: bun test
 
-  # --------------------------------------------------------------- Frontend CI
-  frontend:
-    name: Frontend — build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: whaty-frontend
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: whaty-frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-        env:
-          # Same-origin API proxy (configured in next.config.mjs); baked at build.
-          NEXT_PUBLIC_API_URL: /api
-
   # ------------------------------------------------------------------- Deploy
-  # Runs only on main, only after both test jobs pass.
+  # Runs only on main, only after the backend test job passes.
   #
-  # Real topology: frontend on Vercel (its own GitHub integration auto-deploys
-  # on push to main — no step needed here, just make sure the Vercel project
-  # is linked to this repo with the Production Branch set to "main").
-  # Backend on the Hostinger VPS — this job SSHes in, pulls, reinstalls, and
-  # restarts the systemd service (see deploy/README.md for first-time setup).
+  # Real topology: frontend on Vercel — its own GitHub integration builds and
+  # deploys on push to main, entirely outside this workflow. Just make sure
+  # the Vercel project is linked to this repo with the Production Branch set
+  # to "main". Backend on the Hostinger VPS — this job SSHes in, pulls,
+  # reinstalls, and restarts the systemd service (see deploy/README.md for
+  # first-time setup).
   deploy:
     name: Deploy
-    needs: [backend, frontend]
+    needs: [backend]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
