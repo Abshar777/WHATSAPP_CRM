@@ -105,8 +105,14 @@ curl https://connect.deltadigitalacademy.com/api/health   # -> {"status":"ok",..
 | Secret | Value |
 |---|---|
 | `SSH_HOST` | VPS IP or hostname |
-| `SSH_USER` | the deploy user (e.g. `deploy`, or `root`) |
-| `SSH_KEY` | private key matching a public key already in that user's `~/.ssh/authorized_keys` on the VPS |
+| `SSH_USER` | the login user (e.g. `root`) |
+| `SSH_PASSWORD` | that user's SSH login password |
+
+> Using password auth for now. It's simpler to set up, but it means your VPS login password lives
+> in GitHub's encrypted secrets store. Switch to a dedicated SSH key later (generate one, add the
+> public half to `~/.ssh/authorized_keys`, swap the `password:` line in `ci-cd.yml` for `key:`) if
+> you'd rather not have your real password stored there — the key is revocable independently of
+> your account password.
 
 The deploy user needs passwordless `sudo` for the restart command, or just use `root`. Add this
 with `sudo visudo`:
