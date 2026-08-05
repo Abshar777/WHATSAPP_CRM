@@ -38,15 +38,16 @@ jobs:
       - name: Unit tests
         run: bun test
 
+ 
+
   # ------------------------------------------------------------------- Deploy
-  # Runs only on main, only after the backend test job passes.
+  # Runs only on main, only after both test jobs pass.
   #
-  # Real topology: frontend on Vercel — its own GitHub integration builds and
-  # deploys on push to main, entirely outside this workflow. Just make sure
-  # the Vercel project is linked to this repo with the Production Branch set
-  # to "main". Backend on the Hostinger VPS — this job SSHes in, pulls,
-  # reinstalls, and restarts the systemd service (see deploy/README.md for
-  # first-time setup).
+  # Real topology: frontend on Vercel (its own GitHub integration auto-deploys
+  # on push to main — no step needed here, just make sure the Vercel project
+  # is linked to this repo with the Production Branch set to "main").
+  # Backend on the Hostinger VPS — this job SSHes in, pulls, reinstalls, and
+  # restarts the systemd service (see deploy/README.md for first-time setup).
   deploy:
     name: Deploy
     needs: [backend]
@@ -60,14 +61,14 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
-            set -euo pipefail
-            cd /var/www/whaty
+            
+            cd /WHATSAPP_CRM
             git pull --ff-only
             cd whaty-backend
             bun install --frozen-lockfile
-            sudo systemctl restart whaty-api
+            pm2 restart whaty-backend
             sleep 2
-            curl -fsS http://localhost:4000/api/health
+            curl -fsS http://localhost:5008/api/health
 
       # ---- Alternatives -------------------------------------------------
       #
